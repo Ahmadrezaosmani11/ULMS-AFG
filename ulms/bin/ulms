@@ -1,0 +1,182 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Command line tool (SRS 4.9). Exit codes: 0 success, 1 a check found a problem, 2 wrong use or a failure.
+ *
+ *   bin/ulms migrate                run new SQL files from database/migrations as DB_MIGRATOR_USER
+ *   bin/ulms seed                   roles, policy and system settings (safe to repeat)
+ *   bin/ulms create-admin           first System Administrator from INITIAL_ADMIN_EMAIL / INITIAL_ADMIN_PASSWORD
+ *   bin/ulms health                 database and writable folders
+ *   bin/ulms expire-reservations    nightly job (00:10 Kabul time)
+ *   bin/ulms purge-login-attempts   delete login attempts older than 30 days (weekly)
+ *   bin/ulms check-integrity        read-only invariant checks (INV-01 ...)
+ *   bin/ulms seed-demo              sample members, books and loans (never in production)
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit(2);
+}
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use Ulms\Cli\Demo;
+use Ulms\Cli\Integrity;
+use Ulms\Core\App;
+use Ulms\Core\Config;
+use Ulms\Domain\Actor;
+use Ulms\Infrastructure\Db;
+use Ulms\Infrastructure\Password;
+use Ulms\Repository\UserRepository;
+use Ulms\Service\AuditService;
+use Ulms\Service\HealthService;
+use Ulms\Service\ReservationService;
+
+set_error_handler(static function (int $no, string $msg, string $file, int $line): bool {
+    if (($no & (E_DEPRECATED | E_USER_DEPRECATED)) !== 0) {
+        return true;
+    }
+    throw new ErrorException($msg, 0, $no, $file, $line);
+});
+
+function out(string $s): void
+{
+    fwrite(STDOUT, $s . "\n");
+}
+
+function fail(string $s, int $code = 2): never
+{
+    fwrite(STDERR, $s . "\n");
+    exit($code);
+}
+
+$cmd = $argv[1] ?? '';
+
+try {
+    switch ($cmd) {
+        case 'migrate':
+            exit(cmdMigrate());
+        case 'seed':
+            exit(cmdSeed());
+        case 'create-admin':
+            exit(cmdCreateAdmin());
+        case 'health':
+            $ok = App::boot()->make(HealthService::class)->ok();
+            out($ok ? '{"status":"ok"}' : '{"status":"fail"}');
+            exit($ok ? 0 : 1);
+        case 'expire-reservations':
+            $app = App::boot();
+            $r = $app->make(ReservationService::class)->runNightly(Actor::system());
+            out('expired=' . $r['expired'] . ' reverted=' . $r['reverted']);
+            exit(0);
+        case 'purge-login-attempts':
+            $app = App::boot();
+            $n = $app->db->exec("DELETE FROM login_attempts WHERE attempted_at < now() - interval '30 days'");
+            out('deleted=' . $n);
+            exit(0);
+        case 'check-integrity':
+            exit((new Integrity(App::boot()))->run());
+        case 'seed-demo':
+            if (Config::isProduction()) {
+                fail('seed-demo is not allowed when APP_ENV=production.');
+            }
+            exit((new Demo(App::boot()))->run());
+        default:
+            fail("Usage: bin/ulms migrate|seed|create-admin|health|expire-reservations|purge-login-attempts|check-integrity|seed-demo");
+    }
+} catch (Throwable $e) {
+    // Never print connection strings, passwords or SQL text: only the class and a short message.
+    fwrite(STDERR, 'Error (' . get_class($e) . '): ' . preg_replace('/password=\S+/i', 'password=***', $e->getMessage()) . "\n");
+    exit(2);
+}
+
+function cmdMigrate(): int
+{
+    $db = Db::forMigrator();
+    $pdo = $db->pdo();
+    $pdo->exec('SELECT pg_advisory_lock(727001)');
+    $db->exec('CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(100) PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    $done = array_column($db->all('SELECT version FROM schema_migrations'), 'version');
+    $files = glob(ULMS_ROOT . '/database/migrations/*.sql') ?: [];
+    sort($files, SORT_STRING);
+    $ran = 0;
+    foreach ($files as $f) {
+        $v = basename($f);
+        if (in_array($v, $done, true)) {
+            continue;
+        }
+        $sql = (string) file_get_contents($f);
+        $pdo->beginTransaction();
+        try {
+            $pdo->exec($sql);
+            $db->exec('INSERT INTO schema_migrations (version) VALUES (:v)', ['v' => $v]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $pdo->exec('SELECT pg_advisory_unlock(727001)');
+            fail('Migration ' . $v . ' failed: ' . $e->getMessage());
+        }
+        out('applied ' . $v);
+        $ran++;
+    }
+    $pdo->exec('SELECT pg_advisory_unlock(727001)');
+    out($ran === 0 ? 'Nothing to migrate.' : "Applied $ran migration(s).");
+    return 0;
+}
+
+function cmdSeed(): int
+{
+    $app = App::boot();
+    $db = $app->db;
+    $db->tx(function (Db $db): void {
+        foreach ([['ADM', 'System Administrator'], ['MGR', 'Library Manager'], ['LIB', 'Librarian'], ['AST', 'Library Assistant'], ['MEM', 'Member']] as [$code, $name]) {
+            $db->exec('INSERT INTO roles (code, name) VALUES (:c, :n) ON CONFLICT (code) DO NOTHING', ['c' => $code, 'n' => $name]);
+        }
+        $db->exec('INSERT INTO library_policy (id, loan_period_days, max_active_loans, max_renewals, hold_shelf_days) VALUES (1, 14, 5, 2, 3) ON CONFLICT (id) DO NOTHING');
+        foreach (\Ulms\Service\SettingsService::DEFAULTS as $k => $v) {
+            $db->exec('INSERT INTO system_settings (key, value) VALUES (:k, :v) ON CONFLICT (key) DO NOTHING', ['k' => $k, 'v' => $v]);
+        }
+    });
+    out('Seed data is in place.');
+    return 0;
+}
+
+function cmdCreateAdmin(): int
+{
+    $app = App::boot();
+    $email = mb_strtolower(trim((string) Config::get('INITIAL_ADMIN_EMAIL', '')));
+    $pass = (string) Config::get('INITIAL_ADMIN_PASSWORD', '');
+    if ($email === '' || $pass === '') {
+        fail('Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD in the environment first.');
+    }
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        fail('INITIAL_ADMIN_EMAIL is not a valid email address.');
+    }
+    $problem = Password::problem($pass, $email);
+    if ($problem !== null) {
+        fail($problem);
+    }
+    $users = $app->make(UserRepository::class);
+    if ($users->hasAdmin()) {
+        fail('A System Administrator already exists. Nothing was created.');
+    }
+    if ($users->emailTaken($email)) {
+        fail('That email address is already in use.');
+    }
+    $hash = Password::hash($pass);
+    $app->db->tx(function () use ($app, $users, $email, $hash): void {
+        $id = $users->insert($email, 'System Administrator', $hash, true);
+        $users->replaceRoles($id, ['ADM']);
+        $app->make(AuditService::class)->record(Actor::system(), 'USER_CREATE', 'Initial administrator created', [
+            'entity' => 'user', 'id' => $id,
+            'details' => ['email' => $email, 'roles' => ['ADM'], 'initial' => true],
+        ]);
+    });
+    out('Administrator created: ' . $email . ' (the password must be changed at first sign-in).');
+    out('Remove INITIAL_ADMIN_PASSWORD from the environment now.');
+    return 0;
+}

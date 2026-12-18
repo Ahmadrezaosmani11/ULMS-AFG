@@ -1,0 +1,21 @@
+/* Accounts module: Users, UserCreate, UserDetail, Policy, SystemSettings (classes the boards styled inline or in <style>) */
+.ck-full{flex-basis:100%}
+.hint-in{display:block;margin-top:0}
+.tl-narrow{padding:0 20px 8px}
+.tl-narrow time{flex-basis:90px}
+
+.role{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.role input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
+.role b{display:block;font-size:14px}
+.role span{font-size:13px;color:var(--mut)}
+.role.on,.role:has(input:checked){border-color:var(--teal);background:#F1FAF7}
+
+.pv{margin:0;padding:0;list-style:none}
+.pv li{padding:10px 0;border-bottom:1px solid var(--line2)}
+.pv li:last-child{border-bottom:0}
+
+.cf{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:110px;padding:14px 16px;border-radius:10px;background:var(--navy);color:#fff}
+.cf small{color:#C9D1E3;font-size:12px;line-height:1.4}
+.fixed{margin:0;padding:0;list-style:none}
+.fixed li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.fixed li:last-child{border-bottom:0}

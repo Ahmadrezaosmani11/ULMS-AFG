@@ -1,0 +1,43 @@
+/* Books module: Books, BookForm, BookDetail, CopyCreate, CopyDetail, Lookups, CatalogGuest, CatalogDetail (classes the boards styled inline or in <style>) */
+.hide{display:none}
+.f-fixed{flex:0 1 180px}
+.hint-flush{margin:0}
+.lg-opt{font-weight:400;font-style:normal;color:var(--mut)}
+.inl{display:inline}
+.lnk-block{display:inline-block;margin-top:14px}
+.lnk-bad,button.lnk.lnk-bad{color:#8A1C1C}
+.btn-danger{color:#8A1C1C;border-color:#E3B1B1}
+.btn-danger:disabled{opacity:.5;cursor:not-allowed}
+.tile-ok b{color:#0B5A54}
+
+/* book form: author slots */
+.slots{gap:10px}
+.slot .in{flex:1 1 auto}
+.av-s{width:32px;height:32px;font-size:13px}
+.js .slot-extra{display:none}
+.js .slot-extra.shown{display:flex}
+
+.sv-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.gk{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.bc-prev{padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.bc-prev .bc{display:block;width:100%;height:60px}
+
+/* lookups */
+.lk{margin:0;padding:0;list-style:none}
+.lkr{padding:12px 20px;border-bottom:1px solid var(--line2)}
+.lkr:last-child{border-bottom:0}
+
+/* catalogue */
+.chk-auto{flex:0 0 auto}
+.cnt{padding:12px 20px}
+.cat-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.cat-item{padding:16px}
+.cat-item h2{font-size:17px}
+.cat-t{color:var(--ink)}
+.cat-head{min-width:240px}
+.rside{flex:0 0 auto;min-width:170px;text-align:right}
+@media (max-width:720px){
+  .rs{flex-wrap:wrap}
+  .rside{flex:1 1 100%;min-width:0;text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-top:12px;border-top:1px solid var(--line2)}
+  .rside .mt8{margin-top:0}
+}

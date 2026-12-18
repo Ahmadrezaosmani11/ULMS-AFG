@@ -1,0 +1,11 @@
+/* Circulation module: Checkout, Return, Loans, LostBooks, LostBookDetail (what the boards styled inline) */
+.co-narrow{max-width:640px}
+.co-rules{gap:8px 18px}
+.co-list{padding:0 20px}
+.co-list li{align-items:center}
+.rule.bad{font-weight:600}.rule.bad::before{content:"\2717"}
+.lb-note{max-width:640px}
+.ln-list{margin:16px 0 0;padding-left:20px}
+.ln-list li{margin-bottom:6px}
+.ln-pad{padding:0 20px}
+.ln-filter{margin:0 0 12px;padding:0 20px}

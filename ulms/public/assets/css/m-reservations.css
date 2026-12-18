@@ -1,0 +1,16 @@
+/* Dashboard, Reservations, ReservationCreate: what the boards styled inline */
+.qa,a.tile{display:block;color:var(--ink);text-decoration:none}
+.qa{padding:16px 18px}
+.qa b{display:block;font-size:16px}
+.qa span{font-size:13px;color:var(--mut)}
+.qa:hover,a.tile:hover{border-color:var(--teal)}
+.qa-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile .warn-n{color:#7A4B00}
+.dash-hint{padding:0 20px 16px}
+.dash-list{padding:0 20px}
+.dash-list li{justify-content:space-between;align-items:center}
+.rs-pick{display:flex;flex-direction:column;gap:10px}
+.rs-pick .ck{flex:0 0 auto;justify-content:space-between}
+.rs-pick .ck[aria-disabled="true"]{background:var(--bg);color:var(--mut)}
+.rs-pick .ck>span:not(.bd){flex:1 1 auto}
+.rs-who{gap:12px 16px}

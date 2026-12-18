@@ -1,0 +1,29 @@
+/* Copy labels: one A5 landscape (210 x 148 mm) page per copy, black on white. Sizes use cqw so the screen preview matches the paper. */
+.lb-screen{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;gap:18px;padding:28px clamp(12px,7.2vw,72px)}
+.lb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px}
+.lb-bar p{flex:1 1 260px;margin:0;font-size:14px;color:#33405A}
+.lb-btns{display:flex;flex-wrap:wrap;gap:10px}
+.lb-wrap{width:100%;max-width:840px;container-type:inline-size}
+.lb-sheet{box-sizing:border-box;width:100%;aspect-ratio:210/148;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#fff;border:1px solid #1B2333;padding:5cqw 6cqw;color:#000}
+.lb-hd{display:flex;align-items:center;justify-content:space-between;gap:2cqw;border-bottom:max(1px,0.4cqw) solid #000;padding-bottom:1.6cqw}
+.lb-hd strong{font-size:2.6cqw;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-hd span{font-size:1.9cqw;letter-spacing:0.4cqw;font-weight:600;white-space:nowrap}
+.lb-ti{margin:0;font-size:4.6cqw;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lb-mid{display:flex;align-items:center;justify-content:space-between;gap:4cqw}
+.lb-shelf{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;min-width:24cqw;padding:2cqw 2.4cqw;border:max(1px,0.5cqw) solid #000;text-align:center}
+.lb-shelf span{font-size:1.8cqw;letter-spacing:0.3cqw;text-transform:uppercase}
+.lb-shelf b{font-size:9cqw;line-height:1.05;font-family:'JetBrains Mono',ui-monospace,monospace}
+.lb-shelf small{font-size:1.9cqw}
+.lb-bcw{display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.lb-bcw .bc{display:block;width:52cqw;height:17cqw}
+.lb-cn{font-size:3cqw;font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:0.3cqw}
+.lb-ft{margin:0;font-size:2cqw;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace}
+@page{size:A5 landscape;margin:0}
+@media print{
+  html,body.label-page{background:#fff}
+  .lb-screen{display:block;min-height:0;padding:0;background:#fff}
+  .lb-bar{display:none}
+  .lb-wrap{width:210mm;height:148mm;max-width:none;break-after:page;page-break-after:always}
+  .lb-wrap:last-of-type{break-after:auto;page-break-after:auto}
+  .lb-sheet{border:0;height:148mm}
+}

@@ -1,0 +1,33 @@
+/* Members module: Members, MemberCreate, MemberEdit, MemberProfile, CardPrint, MeMobile (what the boards styled inline) */
+.steps{display:flex;flex-direction:column;gap:10px;margin-bottom:0;padding-left:20px;font-size:14px}
+.tile-of{font-weight:400}
+.rs-t{flex:1 1 220px}
+.lc-badge{align-self:flex-start}
+.cb-top0{padding-top:0}
+
+/* Library card page (FR-M11): 85.6 x 53.98 mm */
+body.card-page{background:#E9ECF2;color:#000}
+.card-page .main{max-width:none;padding:0}
+.cp-screen{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;gap:18px;padding:28px clamp(12px,7.2vw,72px)}
+.cp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px}
+.cp-bar p{flex:1 1 260px;margin:0;font-size:14px;color:#33405A}
+.cp-btns{display:flex;flex-wrap:wrap;gap:10px}
+.cp-wrap{width:100%;max-width:856px;container-type:inline-size}
+.cp-card{box-sizing:border-box;width:100%;aspect-ratio:85.6/53.98;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#fff;border:1px solid #1B2333;border-radius:2.8cqw;padding:4.67cqw 5.61cqw}
+.cp-hd{display:flex;align-items:center;justify-content:space-between;gap:1.87cqw;border-bottom:max(1px,0.35cqw) solid #000;padding-bottom:1.64cqw}
+.cp-hd strong{font-size:3.97cqw;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-hd span{font-size:2.1cqw;letter-spacing:0.35cqw;font-weight:600;white-space:nowrap}
+.cp-nm{margin:0 0 0.7cqw;font-size:5.14cqw;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-no{margin:0;font-size:2.34cqw;font-family:'JetBrains Mono',ui-monospace,monospace}
+.cp-bcw{display:flex;flex-direction:column;align-items:center;gap:0.7cqw}
+.cp-bcw .bc{display:block;width:72.43cqw;height:11.21cqw}
+.cp-cn{font-size:2.57cqw;font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:0.23cqw}
+.cp-ft{margin:0;font-size:1.75cqw;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@page{size:85.6mm 53.98mm;margin:0}
+@media print{
+  html,body.card-page{background:#fff}
+  .cp-screen{display:block;min-height:0;padding:0;background:#fff}
+  .cp-bar{display:none}
+  .cp-wrap{width:85.6mm;max-width:none}
+  .cp-card{border:0;border-radius:0}
+}

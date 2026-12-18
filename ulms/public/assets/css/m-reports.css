@@ -1,0 +1,28 @@
+/* Reports and audit log (ReportsIndex, ReportOverdue, Audit boards). */
+a.rp{display:flex;flex-direction:column;gap:8px;padding:20px 22px;color:var(--ink);text-decoration:none}
+a.rp:hover{border-color:#8A93A6;background:#FBFCFE}
+a.rp b{font-size:17px}
+a.rp span{color:var(--mut);font-size:14px}
+a.rp em{margin-top:6px;color:var(--teal-d);font-size:14px;font-style:normal;font-weight:600}
+a.rp .fig{color:var(--ink);font-weight:600}
+.rp-notes{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.rp-gen{margin-top:16px}
+.rp-err{padding:12px 20px}
+.po{display:none}
+.au-count{padding:12px 20px}
+.au-bar .au-q{flex:3 1 300px}
+.kbd{white-space:nowrap}
+.au-det{max-width:420px}
+.au-det .sm{display:block}
+@media print{
+@page{size:A4 portrait;margin:14mm}
+.po{display:block;padding:10px 20px 6px;color:#000}
+.mut{color:#000}
+.bd{background:#fff;color:#000;border:1px solid #000}
+table.t th{background:#fff;color:#000;border-bottom:1px solid #000}
+table.t tfoot td{background:#fff}
+.rp-title{font-size:20px}
+table.t{font-size:12px}
+table.t th,table.t td{padding:6px 8px}
+.tw{overflow:visible}
+}
